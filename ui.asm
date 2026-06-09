@@ -279,8 +279,7 @@ update_lives_panel:
     mov dl, 27
     call set_cursor
     mov al, [lives]
-    add al, '0'
-    call print_char
+    call print_two_digits
     mov al, ' '
     call print_char
     pop dx
