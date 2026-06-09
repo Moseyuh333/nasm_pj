@@ -65,7 +65,13 @@ draw_layout:
     mov dh, 3
     mov dl, 8
     call set_cursor
+    cmp byte [game_mode], 2
+    je .bc_rule
     mov dx, rule_line
+    jmp .print_rule
+.bc_rule:
+    mov dx, rule_line_bc
+.print_rule:
     call print_str
 
     mov dh, 4
@@ -103,6 +109,164 @@ draw_layout:
     call set_cursor
     mov dx, sep_line
     call print_str
+
+    pop dx
+    pop ax
+    ret
+
+draw_menu:
+    push ax
+    push dx
+    call clear_screen
+
+    mov dh, 1
+    mov dl, 8
+    call set_cursor
+    mov dx, box_top
+    call print_str
+
+    mov dh, 2
+    mov dl, 8
+    call set_cursor
+    mov dx, title_line
+    call print_str
+
+    mov dh, 3
+    mov dl, 8
+    call set_cursor
+    mov dx, sep_line
+    call print_str
+
+    mov dh, 4
+    mov dl, 8
+    call set_cursor
+    mov dx, box_blank
+    call print_str
+
+    mov dh, 5
+    mov dl, 8
+    call set_cursor
+    mov dx, menu_title
+    call print_str
+
+    mov dh, 6
+    mov dl, 8
+    call set_cursor
+    mov dx, sep_line
+    call print_str
+
+    mov dh, 7
+    mov dl, 8
+    call set_cursor
+    mov dx, menu_opt1
+    call print_str
+
+    mov dh, 8
+    mov dl, 8
+    call set_cursor
+    mov dx, menu_opt2
+    call print_str
+
+    mov dh, 9
+    mov dl, 8
+    call set_cursor
+    mov dx, menu_opt3
+    call print_str
+
+    mov dh, 10
+    mov dl, 8
+    call set_cursor
+    mov dx, menu_opt4
+    call print_str
+
+    mov dh, 11
+    mov dl, 8
+    call set_cursor
+    mov dx, sep_line
+    call print_str
+
+    mov dh, 13
+    mov dl, 12
+    call set_cursor
+    mov dx, label_menu_pr
+    call print_str
+
+    pop dx
+    pop ax
+    ret
+
+draw_instructions:
+    push ax
+    push dx
+    call clear_screen
+
+    mov dh, 1
+    mov dl, 8
+    call set_cursor
+    mov dx, box_top
+    call print_str
+
+    mov dh, 2
+    mov dl, 8
+    call set_cursor
+    mov dx, title_line
+    call print_str
+
+    mov dh, 3
+    mov dl, 8
+    call set_cursor
+    mov dx, sep_line
+    call print_str
+
+    mov dh, 4
+    mov dl, 8
+    call set_cursor
+    mov dx, inst_title
+    call print_str
+
+    mov dh, 5
+    mov dl, 8
+    call set_cursor
+    mov dx, sep_line
+    call print_str
+
+    mov dh, 6
+    mov dl, 8
+    call set_cursor
+    mov dx, inst_line1
+    call print_str
+
+    mov dh, 7
+    mov dl, 8
+    call set_cursor
+    mov dx, inst_line2
+    call print_str
+
+    mov dh, 8
+    mov dl, 8
+    call set_cursor
+    mov dx, inst_line3
+    call print_str
+
+    mov dh, 9
+    mov dl, 8
+    call set_cursor
+    mov dx, inst_line4
+    call print_str
+
+    mov dh, 10
+    mov dl, 8
+    call set_cursor
+    mov dx, inst_line5
+    call print_str
+
+    mov dh, 11
+    mov dl, 8
+    call set_cursor
+    mov dx, sep_line
+    call print_str
+
+    call wait_key
 
     pop dx
     pop ax
@@ -166,8 +330,13 @@ show_enter_error:
     ret
 
 show_hint:
+    push ax
     push dx
     call clear_hint
+    cmp byte [game_mode], 2
+    je .bulls_cows
+
+    ; Classic Mode hints
     cmp byte [last_hint], 1
     je .equal
     cmp byte [last_hint], 2
@@ -191,7 +360,24 @@ show_hint:
     mov dx, hint_small_far
 .print:
     call print_str
+    jmp .done
+
+.bulls_cows:
+    ; Bulls & Cows hints
+    mov al, [bulls]
+    add al, '0'
+    call print_char
+    mov dx, hint_bulls_lbl
+    call print_str
+    mov al, [cows]
+    add al, '0'
+    call print_char
+    mov dx, hint_cows_lbl
+    call print_str
+
+.done:
     pop dx
+    pop ax
     ret
 
 show_win:

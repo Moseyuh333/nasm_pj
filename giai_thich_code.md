@@ -750,12 +750,54 @@ Dự án của chúng ta được chia thành 5 file nhỏ giống như 5 hộp 
 
 ---
 
-## 🌟 Tóm tắt bài học
+## 🛠️ 4. Khám phá các món đồ chơi mới (Các tính năng mở rộng)
 
-Qua dự án này, bé đã thấy chú rô-bốt CPU làm việc rất chăm chỉ:
-- CPU thực hiện tuần tự từng dòng lệnh từ trên xuống dưới.
-- CPU sử dụng các túi quần (`ax`, `bx`, `cx`, `dx`) để làm toán.
-- CPU nói chuyện với hệ điều hành thông qua tiếng chuông ngắt (`int`).
-- CPU rẽ nhánh quyết định (ví dụ: Thắng/Thua, To/Nhỏ) nhờ các lệnh nhảy (`je`, `ja`, `jc`).
+Chào bé! Ngoài các phần cơ bản trên, chúng ta vừa trang bị thêm 3 món bảo bối cực kỳ xịn sò cho trò chơi của mình đấy. Hãy cùng chú khám phá cách chúng hoạt động nhé!
 
-Chúc bé có những giờ phút vui vẻ khám phá thế giới máy tính nhé! 💻✨
+### Bảo bối 1: Giao diện Menu chính & Trang Hướng dẫn (Main Menu & Instructions)
+Để bé có thể tự do lựa chọn trò chơi mình thích, chú đã dựng lên một **Menu chính** ở đầu game:
+* **Hàm `draw_menu` (trong [ui.asm](file:///d:/New%20folder/nasm_pj/ui.asm)):** Vẽ một chiếc hộp bảng hiệu lớn giữa màn hình, liệt kê 4 sự lựa chọn.
+* **Hàm `read_menu_choice` (trong [io.asm](file:///d:/New%20folder/nasm_pj/io.asm)):** 
+  - Thay vì dùng cách nhập thông thường gõ phím nào hiện phím đó, hàm này dùng ngắt đọc phím không hiển thị (`ah = 08h`).
+  - Chú rô-bốt sẽ im lặng lắng nghe. Nếu bé bấm phím không hợp lệ (như chữ 'A', 'B'), rô-bốt sẽ lờ đi và không in gì lên màn hình (giúp giao diện luôn sạch sẽ).
+  - Khi bé bấm đúng phím từ `1` đến `4`, rô-bốt mới in ra màn hình và phản hồi.
+* **Hàm `draw_instructions` (trong [ui.asm](file:///d:/New%20folder/nasm_pj/ui.asm)):** Vẽ một bảng hướng dẫn luật chơi chi tiết cho cả hai chế độ, rồi đợi bé bấm một phím bất kỳ (`call wait_key`) để quay lại Menu.
+
+---
+
+### Bảo bối 2: Tính năng "Chơi lại" (Play Again)
+Bình thường khi chơi xong một ván, game sẽ tắt đi và quay lại màn hình DOS đen xì. Để bé chơi được nhiều lần thoải mái hơn, chú đã chế tạo thêm hàm **`ask_play_again`** (trong [io.asm](file:///d:/New%20folder/nasm_pj/io.asm)):
+* Rô-bốt sẽ in ra câu hỏi dưới khung game: `Ban co muon choi lai? (Y/N): `
+* Rô-bốt chỉ chấp nhận các phím `Y` (Yes - chơi tiếp), `N` (No - dừng lại) hoặc `ESC`.
+* Nếu bé chọn `Y`: Rô-bốt sẽ xóa cờ nhớ (`clc`), báo hiệu cho chương trình chính reset mạng về 5, sinh số bí mật mới và chơi tiếp chế độ đó.
+* Nếu bé chọn `N` hoặc bấm `ESC`: Rô-bốt sẽ đặt cờ nhớ (`stc`), đưa bé quay trở về Menu chính.
+
+---
+
+### Bảo bối 3: Chế độ chơi Bò & Bê đầy trí tuệ (Bulls & Cows)
+Đây là chế độ đoán số siêu thú vị! Bé cần đoán một số có 2 chữ số khác nhau hoàn toàn.
+* **Hàm `seed_secret_bulls_cows` (trong [logic.asm](file:///d:/New%20folder/nasm_pj/logic.asm)):**
+  - Sinh số ngẫu nhiên từ clock hệ thống.
+  - Tách số thành 2 chữ số riêng lẻ (hàng chục `AL` và hàng đơn vị `AH`) bằng phép chia cho 10 (`div bl`).
+  - Nếu phát hiện số trùng nhau (như `33`, `88` có hàng chục bằng hàng đơn vị), rô-bốt sẽ lập tức từ chối và **tự động sinh số khác** cho đến khi được 2 chữ số khác nhau mới thôi.
+* **Hàm `compare_bulls_cows` (trong [logic.asm](file:///d:/New%20folder/nasm_pj/logic.asm)) - Thuật toán so sánh chính:**
+  - Tách chữ số hàng chục và hàng đơn vị của cả Số đoán (`guess_tens`, `guess_ones`) và Số bí mật (`secret_tens`, `secret_ones`).
+  - **Kiểm tra chữ số hàng chục của Số đoán:**
+    - So với hàng chục số bí mật: Nếu trùng nhau $\rightarrow$ Cộng 1 **Bull** (Đúng số, đúng chỗ).
+    - So với hàng đơn vị số bí mật: Nếu trùng nhau $\rightarrow$ Cộng 1 **Cow** (Đúng số, sai chỗ).
+  - **Kiểm tra chữ số hàng đơn vị của Số đoán:**
+    - So với hàng đơn vị số bí mật: Nếu trùng nhau $\rightarrow$ Cộng 1 **Bull**.
+    - So với hàng chục số bí mật: Nếu trùng nhau $\rightarrow$ Cộng 1 **Cow**.
+  - Nếu số **Bulls bằng 2**: Bé đã đoán trúng hoàn toàn cả 2 chữ số $\rightarrow$ Thắng game!
+  - Nếu chưa đủ 2 Bulls: Rô-bốt gọi hàm `show_hint` để in gợi ý dạng `X Bull, Y Cow` để bé suy luận tiếp.
+
+---
+
+## 🌟 Tóm tắt bài học mở rộng
+
+Qua việc nâng cấp này, bé đã học thêm được:
+- Cách thiết kế **luồng điều hướng (Routing)** phức tạp hơn bằng các lệnh nhảy trong `main.asm`.
+- Cách sử dụng ngắt **`AH=08h`** để tạo giao diện nhập liệu bảo mật, chống phím rác.
+- Cách triển khai một thuật toán so sánh logic thông minh (Bulls & Cows) bằng việc kết hợp so sánh điều kiện (`cmp`) và rẽ nhánh.
+
+Hãy tiếp tục tự tin khám phá thế giới lập trình Assembly nhé! Chúc bé học thật vui! 💻✨🚀
